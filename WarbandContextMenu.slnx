@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WarbandContextMenu/WarbandContextMenu.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WarbandContextMenu.Tests/WarbandContextMenu.Tests.csproj" />
+    <Project Path="tests/WarbandContextMenuTests/WarbandContextMenuTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+  <Name value="Warband Context Menu" />
+  <Id value="WarbandContextMenu" />
+  <Version value="v0.1.0" />
+  <DefaultModule value="false" />
+  <ModuleCategory value="Singleplayer" />
+  <ModuleType value="Community" />
+
+  <!-- Native carries the campaign map (SandBox) and the Gauntlet widget classes we build on; it must load first.
+       The others are optional and only make the launcher sort this module after them when they are enabled. -->
+  <DependedModules>
+    <DependedModule Id="Native" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="SandBoxCore" DependentVersion="v1.5.7" Optional="true" />
+    <DependedModule Id="Sandbox" DependentVersion="v1.5.7" Optional="true" />
+    <DependedModule Id="StoryMode" DependentVersion="v1.5.7" Optional="true" />
+    <DependedModule Id="CustomBattle" DependentVersion="v1.5.7" Optional="true" />
+    <DependedModule Id="DellarteDellaGuerra" Optional="true" />
+  </DependedModules>
+
+  <!-- Community metadata for BUTR launchers (BLSE); ignored by the vanilla launcher. -->
+  <DependedModuleMetadatas>
+    <DependedModuleMetadata id="Native" order="LoadBeforeThis" version="v1.5.7.*" />
+    <DependedModuleMetadata id="SandBoxCore" order="LoadBeforeThis" optional="true" />
+    <DependedModuleMetadata id="Sandbox" order="LoadBeforeThis" optional="true" />
+    <DependedModuleMetadata id="StoryMode" order="LoadBeforeThis" optional="true" />
+    <DependedModuleMetadata id="CustomBattle" order="LoadBeforeThis" optional="true" />
+    <DependedModuleMetadata id="DellarteDellaGuerra" order="LoadBeforeThis" optional="true" />
+  </DependedModuleMetadatas>
+
+  <SubModules>
+    <SubModule>
+      <Name value="WarbandContextMenu" />
+      <DLLName value="WarbandContextMenu.dll" />
+      <SubModuleClassType value="WarbandContextMenu.WarbandContextMenuSubModule" />
+      <Tags>
+        <Tag key="DedicatedServerType" value="none" />
+      </Tags>
+    </SubModule>
+  </SubModules>
+</Module>

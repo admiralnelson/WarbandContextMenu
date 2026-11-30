@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Offline unit tests: dotnet test tests/WarbandContextMenu.Tests. Never deployed (deploy.ps1 copies only Module/). -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>WarbandContextMenu.Tests</AssemblyName>
+    <RootNamespace>WarbandContextMenu.Tests</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GameDir Condition="'$(GameDir)' == '' and '$(BANNERLORD_DIR)' != ''">$(BANNERLORD_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">D:\steam\steamapps\common\Mount &amp; Blade II Bannerlord</GameDir>
+    <BannerlordBin>$(GameDir)\bin\Win64_Shipping_Client</BannerlordBin>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WarbandContextMenu\WarbandContextMenu.csproj" />
+  </ItemGroup>
+
+  <!-- Copied into the test output (Private=true) so the test host can load them; the mod never ships them. -->
+  <ItemGroup>
+    <Reference Include="TaleWorlds.Library" HintPath="$(BannerlordBin)\TaleWorlds.Library.dll" Private="true" />
+    <Reference Include="TaleWorlds.ModuleManager" HintPath="$(BannerlordBin)\TaleWorlds.ModuleManager.dll" Private="true" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(BannerlordBin)\Newtonsoft.Json.dll" Private="true" />
+  </ItemGroup>
+
+</Project>

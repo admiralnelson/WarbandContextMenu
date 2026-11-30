@@ -1,0 +1,38 @@
+<Brushes>
+  <!-- Self-contained menu chrome: no dependency on another module's brushes (docs/PLAN.md §3.3). -->
+  <Brush Name="WarbandContextMenu.Background">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#000000E6" />
+    </Layers>
+  </Brush>
+
+  <!-- Full-row button: transparent by default, faint highlight on hover/press. -->
+  <Brush Name="WarbandContextMenu.Item.Button">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#00000000" />
+    </Layers>
+    <Styles>
+      <Style Name="Default">
+        <BrushLayer Name="Default" Color="#00000000" />
+      </Style>
+      <Style Name="Hovered">
+        <BrushLayer Name="Default" Color="#FFFFFF1E" />
+      </Style>
+      <Style Name="Pressed">
+        <BrushLayer Name="Default" Color="#FFFFFF32" />
+      </Style>
+      <Style Name="Disabled">
+        <BrushLayer Name="Default" Color="#00000000" />
+      </Style>
+    </Styles>
+  </Brush>
+
+  <Brush Name="WarbandContextMenu.Item.Text" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Left">
+    <Styles>
+      <Style Name="Default" FontColor="#F4E1C4FF" FontSize="22" />
+      <Style Name="Hovered" FontColor="#FFFFFFFF" FontSize="22" />
+      <Style Name="Pressed" FontColor="#FFFFFFFF" FontSize="22" />
+      <Style Name="Disabled" FontColor="#8A8A8AFF" FontSize="22" />
+    </Styles>
+  </Brush>
+</Brushes>

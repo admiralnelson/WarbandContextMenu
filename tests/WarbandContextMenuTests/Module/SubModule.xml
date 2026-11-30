@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+  <Name value="Warband Context Menu Tests" />
+  <Id value="WarbandContextMenuTests" />
+  <Version value="v0.1.0" />
+  <DefaultModule value="false" />
+  <ModuleCategory value="Singleplayer" />
+  <ModuleType value="Community" />
+
+  <!-- Load order comes from the command line written by tools/Invoke-ContextMenuTest.ps1, not from this list; the list
+       only documents what the module needs. It is inert unless WARBANDCONTEXTMENU_TEST_JOB is set (docs/TESTING.md). -->
+  <DependedModules>
+    <DependedModule Id="Native" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="SandBoxCore" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="CustomBattle" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="Sandbox" DependentVersion="v1.5.7" Optional="false" />
+    <DependedModule Id="WarbandContextMenu" Optional="false" />
+  </DependedModules>
+  <SubModules>
+    <SubModule>
+      <Name value="WarbandContextMenuTests" />
+      <DLLName value="WarbandContextMenuTests.dll" />
+      <SubModuleClassType value="WarbandContextMenuTests.WarbandContextMenuTestsSubModule" />
+      <Tags>
+        <Tag key="DedicatedServerType" value="none" />
+      </Tags>
+    </SubModule>
+  </SubModules>
+</Module>

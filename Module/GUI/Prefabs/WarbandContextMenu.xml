@@ -1,0 +1,32 @@
+<Prefab>
+  <Window>
+    <!-- Full-screen, non-hit-testable root: AnyWidgetsAt() returns false while the menu is invisible, so the
+         layer never blocks the map camera or the text box (docs/RESEARCH.md §4). -->
+    <Widget Id="WarbandContextMenuRoot" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
+      <Children>
+        <ContextMenuBrushWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren"
+            IsActivated="@IsActivated" IsVisible="false" ActionListPanel="ActionListPanel"
+            Brush="WarbandContextMenu.Background">
+          <Children>
+            <ListPanel Id="ActionListPanel" DataSource="{Items}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren"
+                StackLayout.LayoutMethod="VerticalTopToBottom" MarginLeft="4" MarginRight="4" MarginTop="4" MarginBottom="4">
+              <ItemTemplate>
+                <ContextMenuItemWidget WidthSizePolicy="Fixed" SuggestedWidth="180" HeightSizePolicy="Fixed" SuggestedHeight="32"
+                    ActionButtonWidget="ActionButton" CanBeUsed="@IsEnabled">
+                  <Children>
+                    <!-- Transparent full-row button: the text ignores events so clicks land on it. -->
+                    <ButtonWidget Id="ActionButton" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent"
+                        Command.Click="ExecuteAction" DoNotPassEventsToChildren="true" CanAcceptEvents="@IsEnabled" Brush="WarbandContextMenu.Item.Button" />
+                    <TextWidget Text="@Definition" Brush="WarbandContextMenu.Item.Text" Brush.FontColor="@TextColor"
+                        WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" VerticalAlignment="Center"
+                        MarginLeft="10" MarginRight="10" DoNotAcceptEvents="true" />
+                  </Children>
+                </ContextMenuItemWidget>
+              </ItemTemplate>
+            </ListPanel>
+          </Children>
+        </ContextMenuBrushWidget>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

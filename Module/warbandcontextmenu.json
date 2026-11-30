@@ -1,0 +1,26 @@
+{
+  "_help": "Every key is optional; delete a key to use its default. Keys starting with _ are comments. Restart the game after editing. See docs/PLAN.md §5.",
+
+  "_mapEnabled": "Right-click context menu on the campaign map (PLAN §3.1).",
+  "mapEnabled": true,
+
+  "_textBoxEnabled": "Right-click context menu inside editable text boxes (PLAN §3.2).",
+  "textBoxEnabled": true,
+
+  "_mapRequiresCtrl": "Off by default: a quick right-click tap opens the map menu, while holding the right button keeps the vanilla camera rotate. Set true to also require Ctrl+right-click.",
+  "mapRequiresCtrl": false,
+
+  "_mapTapMaxMilliseconds": "Longest right-button press (ms) that still counts as a tap and opens the menu; longer is a hold (camera rotate). 50..2000.",
+  "mapTapMaxMilliseconds": 250,
+
+  "_mapTapMaxMovementPixels": "Largest cursor movement (px) that still counts as a tap; more is a drag (camera rotate). 0..200.",
+  "mapTapMaxMovementPixels": 6,
+
+  "_colors": "#RRGGBB or #RRGGBBAA. Matches the vanilla Scoreboard.ContextMenu brushes.",
+  "colors": {
+    "background": "#000000E6",
+    "text": "#F4E1C4FF",
+    "textHover": "#FFFFFFFF",
+    "textDisabled": "#8A8A8AFF"
+  }
+}
