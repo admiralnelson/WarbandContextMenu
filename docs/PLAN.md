@@ -100,7 +100,14 @@ flowchart TD
   `ActionListPanel.DataSource="{Items}"`, and rows bound through `ContextMenuItemViewModel`.
 - `Open(items, screenPosition)`: replace `Items`, then `IsActivated = false; IsActivated = true;` so
   `ContextMenuBrushWidget` re-reads the mouse position (`RESEARCH §1.4`). The widget positions and auto-closes itself
-  (click elsewhere, scroll, item click, `Exit`) — we only listen for the item callback and the closed event.
+  (click elsewhere, scroll, item click, `Exit`). The layer **must** call
+  `InputRestrictions.SetInputRestrictions(true, InputUsageMask.All)` while open, or `ScreenManager` never routes the
+  mouse to it (a fresh layer has `InputUsageMask.Invalid`, `RESEARCH §4`); reset it when closed.
+- Closing is enforced by the controller too: Escape, or a left/right click whose cursor is not over the menu
+  (`EventManager.HoveredWidget == null`), calls `Close()`.
+- Hover is red because the row `ButtonWidget` is the parent of the label with `UpdateChildrenStates="true"`, and the
+  text brush's `Hovered` style is red. Menu colours are currently defined in `Module/GUI/Brushes/WarbandContextMenu.xml`;
+  the `colors.*` config keys are reserved for a later item.
 - `ContextMenuItemViewModel : ViewModel` (from `TaleWorlds.Library`) mirrors `StringPairItemWithActionVM`
   (`Definition`, `Value`, `IsEnabled`, `Hint`) but stays local, so the mod does not add a
   `TaleWorlds.Core.ViewModelCollection` reference and can add a per-item `Action`.

@@ -11,7 +11,9 @@ Two layers, like the sibling repos (`WarbandKillFeed`, `Ironflesh`).
 
 Current state (2026-11-30): layer 1 passes 12/12; layer 2 has one test, `harness_loaded`, that proves the mod loaded,
 only one DLL is loaded, it came from `Modules\WarbandContextMenu`, and the config was read with 0 warnings. The
-text-box menu is implemented but has **no in-game test yet** (WCM-041).
+text-box menu is implemented and passed a manual smoke test (it rendered on the encyclopedia search bar); an early
+build's clicks passed through because the layer had no `InputUsageMask`, which is fixed and awaiting retest. There is
+**no automated in-game test yet** (WCM-041).
 
 ## 2. Running layer 2
 

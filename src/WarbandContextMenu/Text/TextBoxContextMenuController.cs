@@ -52,11 +52,18 @@ internal sealed class TextBoxContextMenuController
                 _screen = screen;
             }
 
-            // The widget hides itself on a click elsewhere; forget the open state so the next right-click reopens.
-            if (_open && (Input.IsKeyPressed(InputKey.LeftMouseButton) || Input.IsKeyPressed(InputKey.RightMouseButton)))
-                _open = false;
+            // While open, the layer owns the mouse (SetMenuInput) so this click is a real click on/outside the menu.
+            if (_open)
+            {
+                bool clickedOutside = (Input.IsKeyPressed(InputKey.LeftMouseButton)
+                                       || Input.IsKeyPressed(InputKey.RightMouseButton))
+                                      && !IsHoveringMenu();
+                if (Input.IsKeyPressed(InputKey.Escape) || clickedOutside)
+                    Close();
+                return;
+            }
 
-            if (_open || !Input.IsKeyPressed(InputKey.RightMouseButton))
+            if (!Input.IsKeyPressed(InputKey.RightMouseButton))
                 return;
 
             EditableTextWidget? target = FindTextBox(screen);
@@ -82,6 +89,7 @@ internal sealed class TextBoxContextMenuController
         model.SetItems(BuildItems(target));
         model.IsActivated = false;
         model.IsActivated = true; // off -> on makes ContextMenuBrushWidget re-read the cursor position
+        _layer.SetMenuInput(true);
 
         _open = true;
         LastTarget = target;
@@ -110,7 +118,18 @@ internal sealed class TextBoxContextMenuController
     {
         if (_layer == null) return;
         _layer.ViewModel.IsActivated = false;
+        _layer.SetMenuInput(false);
         _open = false;
+    }
+
+    /// <summary>
+    /// True when the cursor is over the menu. The menu is the only hit-testable widget in our layer (the root is
+    /// DoNotAcceptEvents), so a non-null HoveredWidget means the cursor is on the menu.
+    /// </summary>
+    private bool IsHoveringMenu()
+    {
+        return _layer?.Layer is GauntletLayer gauntlet
+               && gauntlet.UIContext.EventManager.HoveredWidget != null;
     }
 
     private void Detach()
@@ -125,6 +144,7 @@ internal sealed class TextBoxContextMenuController
             {
                 Debug.Print("[WarbandContextMenu] RemoveLayer failed: " + e.Message);
             }
+            _layer.SetMenuInput(false);
             _layer.Release();
         }
         _layer = null;
@@ -135,19 +155,30 @@ internal sealed class TextBoxContextMenuController
 
     private static EditableTextWidget? FindTextBox(ScreenBase screen)
     {
+        // FirstHitLayer covers global layers too (the text-query popup lives in a GlobalLayer, GauntletQueryManager
+        // order 19300); FocusedLayer covers the box that is currently being typed in.
+        EditableTextWidget? hit = FromLayer(ScreenManager.FirstHitLayer)
+                                  ?? FromLayer(ScreenManager.FocusedLayer);
+        if (hit != null)
+            return hit;
+
         var layers = screen.Layers;
         for (int i = layers.Count - 1; i >= 0; i--)
         {
-            if (layers[i] is not GauntletLayer layer)
-                continue;
-
-            EventManager eventManager = layer.UIContext.EventManager;
-            EditableTextWidget? hit = WalkUpToTextBox(eventManager.HoveredWidget)
-                                      ?? WalkUpToTextBox(eventManager.FocusedWidget);
+            hit = FromLayer(layers[i]);
             if (hit != null)
                 return hit;
         }
         return null;
+    }
+
+    private static EditableTextWidget? FromLayer(ScreenLayer? layer)
+    {
+        if (layer is not GauntletLayer gauntlet)
+            return null;
+
+        EventManager eventManager = gauntlet.UIContext.EventManager;
+        return WalkUpToTextBox(eventManager.HoveredWidget) ?? WalkUpToTextBox(eventManager.FocusedWidget);
     }
 
     private static EditableTextWidget? WalkUpToTextBox(Widget? widget)

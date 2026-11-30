@@ -8,12 +8,12 @@ namespace WarbandContextMenu;
 /// is the row list (PLAN §3.3). Repopulate, then toggle <see cref="IsActivated"/> off/on to reopen at the cursor,
 /// exactly like the vanilla scoreboard menu (RESEARCH §1.4).
 /// </summary>
-internal sealed class ContextMenuViewModel : ViewModel
+public sealed class ContextMenuViewModel : ViewModel
 {
     private bool _isActivated;
     private string _textColor;
 
-    public ContextMenuViewModel(ContextMenuConfig config)
+    internal ContextMenuViewModel(ContextMenuConfig config)
     {
         _textColor = config.ColorOf(MenuColor.Text);
     }

@@ -1,7 +1,7 @@
 <Prefab>
   <Window>
     <!-- Full-screen, non-hit-testable root: AnyWidgetsAt() returns false while the menu is invisible, so the
-         layer never blocks the map camera or the text box (docs/RESEARCH.md §4). -->
+         layer never blocks the map camera or the text box when closed (docs/RESEARCH.md §4). -->
     <Widget Id="WarbandContextMenuRoot" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
       <Children>
         <ContextMenuBrushWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren"
@@ -14,12 +14,17 @@
                 <ContextMenuItemWidget WidthSizePolicy="Fixed" SuggestedWidth="180" HeightSizePolicy="Fixed" SuggestedHeight="32"
                     ActionButtonWidget="ActionButton" CanBeUsed="@IsEnabled">
                   <Children>
-                    <!-- Transparent full-row button: the text ignores events so clicks land on it. -->
+                    <!-- The button is the row parent so UpdateChildrenStates pushes Hovered/Pressed to the text
+                         (hover turns the label red). It is a transparent full-row hit area. -->
                     <ButtonWidget Id="ActionButton" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent"
-                        Command.Click="ExecuteAction" DoNotPassEventsToChildren="true" CanAcceptEvents="@IsEnabled" Brush="WarbandContextMenu.Item.Button" />
-                    <TextWidget Text="@Definition" Brush="WarbandContextMenu.Item.Text" Brush.FontColor="@TextColor"
-                        WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" VerticalAlignment="Center"
-                        MarginLeft="10" MarginRight="10" DoNotAcceptEvents="true" />
+                        Command.Click="ExecuteAction" DoNotPassEventsToChildren="true" CanAcceptEvents="@IsEnabled"
+                        UpdateChildrenStates="true" Brush="WarbandContextMenu.Item.Button">
+                      <Children>
+                        <TextWidget Text="@Definition" Brush="WarbandContextMenu.Item.Text"
+                            WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" VerticalAlignment="Center"
+                            MarginLeft="10" MarginRight="10" DoNotAcceptEvents="true" />
+                      </Children>
+                    </ButtonWidget>
                   </Children>
                 </ContextMenuItemWidget>
               </ItemTemplate>

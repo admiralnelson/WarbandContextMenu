@@ -1,4 +1,5 @@
 using TaleWorlds.Engine.GauntletUI;
+using TaleWorlds.Library;
 using TaleWorlds.ScreenSystem;
 using Debug = TaleWorlds.Library.Debug;
 
@@ -19,13 +20,26 @@ internal sealed class ContextMenuLayer
     public ContextMenuViewModel ViewModel { get; }
     public ScreenLayer Layer => _layer;
 
-    // 15400 sits just above the chat log layer (15300, GauntletChatLogView) so the menu is drawn over the chat
-    // input it targets, while staying below the debug/telemetry overlays (30000+).
-    public ContextMenuLayer(string prefab, ContextMenuViewModel viewModel, int order = 15400)
+    // 20000 sits above the chat log (15300) and the text-query popup global layer (19300, GauntletQueryManager), so
+    // the menu is drawn over the text box it targets, while staying below the debug/telemetry overlays (30000+).
+    public ContextMenuLayer(string prefab, ContextMenuViewModel viewModel, int order = 20000)
     {
         ViewModel = viewModel;
         _layer = new GauntletLayer(LayerName, order, false);
         _movie = _layer.LoadMovie(prefab, viewModel);
+    }
+
+    /// <summary>
+    /// A fresh <see cref="ScreenLayer"/> has <c>InputUsageMask.Invalid</c>, so <c>ScreenManager</c> never routes the
+    /// mouse to it: the menu would draw but clicks pass through, hover never updates and outside-clicks are not seen
+    /// (<c>ScreenManager.cs:575-610</c>). Call with true while open and false when closed.
+    /// </summary>
+    public void SetMenuInput(bool open)
+    {
+        if (open)
+            _layer.InputRestrictions.SetInputRestrictions(true, InputUsageMask.All);
+        else
+            _layer.InputRestrictions.ResetInputRestrictions();
     }
 
     public void Release()

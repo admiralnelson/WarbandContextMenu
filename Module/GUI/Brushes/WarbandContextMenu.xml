@@ -30,8 +30,8 @@
   <Brush Name="WarbandContextMenu.Item.Text" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Left">
     <Styles>
       <Style Name="Default" FontColor="#F4E1C4FF" FontSize="22" />
-      <Style Name="Hovered" FontColor="#FFFFFFFF" FontSize="22" />
-      <Style Name="Pressed" FontColor="#FFFFFFFF" FontSize="22" />
+      <Style Name="Hovered" FontColor="#FF5555FF" FontSize="22" />
+      <Style Name="Pressed" FontColor="#FFAAAAFF" FontSize="22" />
       <Style Name="Disabled" FontColor="#8A8A8AFF" FontSize="22" />
     </Styles>
   </Brush>

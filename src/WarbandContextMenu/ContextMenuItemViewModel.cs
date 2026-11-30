@@ -8,7 +8,7 @@ namespace WarbandContextMenu;
 /// (<c>Definition</c>, <c>IsEnabled</c>) plus a colour and a local action so the menu does not depend on
 /// <c>TaleWorlds.Core.ViewModelCollection</c> (RESEARCH §1.1, PLAN §3.3).
 /// </summary>
-internal sealed class ContextMenuItemViewModel : ViewModel
+public sealed class ContextMenuItemViewModel : ViewModel
 {
     private string _definition = "";
     private string _textColor = "#FFFFFFFF";

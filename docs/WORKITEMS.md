@@ -88,6 +88,9 @@ Prove the risky parts before building actions.
   cursor (`EventManager.HoveredWidget` / `FocusedWidget`) on the top screen's Gauntlet layers, and `ContextMenuLayer`
   hosts the prefab. Works on the map chat and mission chat; other screens share the same path.
 - Acceptance: right-click over the chat input opens the menu; right-click elsewhere does not. **Unverified in game.**
+- First in-game smoke test (2026-11-30): the menu rendered on the **encyclopedia search bar**, but clicks passed through
+  and it never closed because the layer's `InputUsageMask` was `Invalid` (`RESEARCH §4`). Fixed with
+  `ContextMenuLayer.SetMenuInput(true/false)`; retest pending.
 - Files: `Text/TextBoxContextMenuController.cs`, `ContextMenuLayer.cs`, submodule wiring.
 - Depends on: WCM-011.
 
@@ -98,6 +101,8 @@ Prove the risky parts before building actions.
   lose it; obfuscated fields are rejected by the host. Paste deletes the captured selection first, like Ctrl+V.
 - Acceptance: Paste inserts clipboard text, Cut removes the selection, Select all selects everything. **Unverified in
   game.**
+- First in-game smoke test: the rows could not be clicked because of the missing `InputUsageMask` (WCM-020); the fix is
+  deployed, retest pending.
 - Files: `Text/EditableTextOperations.cs`.
 - Depends on: WCM-020.
 

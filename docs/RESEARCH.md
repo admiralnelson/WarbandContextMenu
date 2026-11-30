@@ -277,7 +277,13 @@ it is not a generic menu. Not reusable for arbitrary actions.
   `AddLateUpdateAction` (`:873`).
 - **Screens/layers** — `ScreenBase.Layers` (`MBReadOnlyList<ScreenLayer>`), `AddLayer`/`RemoveLayer`; `ScreenManager.TopScreen`;
   `ScreenManager.TrySetFocus`/`TryLoseFocus`. Observed GauntletLayer orders: map menu/basic 100, map overlay 201,
-  map bar/overlay menu 202, army management 300, **chat log 15300** (`GauntletChatLogView.cs:54`), debug 30000+.
+  map bar/overlay menu 202, army management 300, **chat log 15300** (`GauntletChatLogView.cs:54`), **text-query popup
+  19300** (global `GauntletQueryManager`), debug 30000+.
+- **Input mask is mandatory for a custom layer.** A `ScreenLayer` starts with `InputRestrictions.InputUsageMask =
+  Invalid`, and `ScreenManager` only routes the mouse to a layer whose `InputUsageMask` has `MouseButtons`
+  (`ScreenManager.cs:575-610`). A menu layer that does not call
+  `InputRestrictions.SetInputRestrictions(true, InputUsageMask.All)` draws correctly but every click passes through,
+  hover never updates and outside-clicks are never seen. Reset with `ResetInputRestrictions()` when closed.
 
 ## 5. Open questions / unverified
 
