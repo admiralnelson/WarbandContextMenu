@@ -113,6 +113,34 @@ Prove the risky parts before building actions.
 - Acceptance: state-driven enablement works. **Unverified in game.**
 - Depends on: WCM-021.
 
+### WCM-023 Bug: CTD on right-click during a loading freeze — next
+
+- Symptom: the game closes with no error window (no BEW, no ButterLib report) when the player right-clicks while the
+  game is frozen, e.g. character creation while DADG loads `banner_editor_scene` (asset load / shader compile). Seen
+  twice on 2026-12-01 (18:50 and 19:12).
+- Evidence: Windows Application log event 1000, both times identical: `TaleWorlds.Native.dll`, exception
+  `0xc0000409` (fail-fast, stack buffer overrun), fault offset `0x9da840`. `rgl_log` stops right after
+  `Scene_view::clear_all(banner_editor_scene)`. A fail-fast ends the process immediately, so no managed handler
+  runs and no game dump is written.
+- Likely mechanism (not proven): the right-click is queued during the freeze; on the first tick after it,
+  `TextBoxContextMenuController.Tick` opens the menu while the screen and its layers are still mid-transition. Two
+  suspects on that path:
+  1. `EditableTextOperations.ClipboardHasText()` → `Input.GetClipboardText()`, a native clipboard read done on every
+     right-click only to enable or grey out Paste (vanilla `EditableTextWidget.PasteText` uses the same call).
+  2. `screen.AddLayer(...)` for the menu layer on a screen that has just loaded/cleared a scene.
+- Fix (defensive, covers both suspects):
+  - ignore a right-click when the previous frame was long (`dt` above ~0.5 s) or the top screen / its layers changed
+    within the last few ticks;
+  - replace `ClipboardHasText()` with Win32 `IsClipboardFormatAvailable(CF_UNICODETEXT)` (no data copy); for Paste,
+    read the clipboard through Win32 on the managed side, cap the length, then insert it with the same sanitising as
+    vanilla (`[<>]` → space, control characters removed).
+- To pin down the exact cause: enable Windows Error Reporting `LocalDumps` for
+  `TaleWorlds.MountAndBlade.Launcher.exe` (machine-wide, admin) and inspect the stack in the next dump.
+- Acceptance: right-clicking repeatedly during the character-creation banner-editor load no longer crashes; the
+  menu still opens normally once the game is responsive.
+- Files: `Text/TextBoxContextMenuController.cs`, `Text/EditableTextOperations.cs`.
+- Depends on: WCM-021.
+
 ## Epic E — Config and UX
 
 ### WCM-030 Config wiring — partial (text box wired)
