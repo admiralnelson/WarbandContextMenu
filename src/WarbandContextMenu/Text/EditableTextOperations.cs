@@ -51,18 +51,30 @@ internal static class EditableTextOperations
 
     public static bool HasText(EditableTextWidget widget) => !string.IsNullOrEmpty(widget.RealText);
 
+    /// <summary>
+    /// Whether Paste can do anything. WCM-023: this used to call the native <c>Input.GetClipboardText()</c> on every
+    /// right-click, a suspect for the fail-fast crash. Win32 <c>IsClipboardFormatAvailable</c> only asks whether text is
+    /// there, without copying any data or opening the clipboard. Paste itself still uses the vanilla path (like Ctrl+V).
+    /// </summary>
     public static bool ClipboardHasText()
     {
         try
         {
-            return !string.IsNullOrEmpty(Input.GetClipboardText());
+            return IsClipboardFormatAvailable(CfUnicodeText) || IsClipboardFormatAvailable(CfText);
         }
         catch (Exception e)
         {
-            Debug.Print("[WarbandContextMenu] clipboard read failed: " + e.Message);
-            return false;
+            Debug.Print("[WarbandContextMenu] clipboard check failed: " + e.Message);
+            return true; // let Paste try; the vanilla paste handles an empty clipboard
         }
     }
+
+    private const uint CfText = 1;
+    private const uint CfUnicodeText = 13;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool IsClipboardFormatAvailable(uint format);
 
     public static void CopySelection(EditableTextWidget widget, TextSelection selection) =>
         Invoke(CopyMethod, widget, new object[] { selection.Begin, selection.End }, "CopyText");

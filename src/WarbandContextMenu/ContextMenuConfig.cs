@@ -14,6 +14,12 @@ internal enum MenuSurface
     CampaignMap,
     /// <summary>Right-click inside an editable text box (chat input, search bars, popup queries).</summary>
     TextBox,
+    /// <summary>Right-click on an item in the inventory / trade screen.</summary>
+    Inventory,
+    /// <summary>Right-click on a save in the save / load screen.</summary>
+    SaveLoad,
+    /// <summary>Right-click on a character portrait in the settlement, army or encounter overlay.</summary>
+    Portraits,
 }
 
 /// <summary>
@@ -39,6 +45,15 @@ internal sealed record ContextMenuConfig
 
     /// <summary>Allow the context menu inside editable text boxes (PLAN §3.2).</summary>
     public bool TextBoxEnabled { get; init; } = true;
+
+    /// <summary>Allow the context menu on inventory and trade items.</summary>
+    public bool InventoryEnabled { get; init; } = true;
+
+    /// <summary>Allow the context menu on saves in the save / load screen.</summary>
+    public bool SaveLoadEnabled { get; init; } = true;
+
+    /// <summary>Allow the context menu on character portraits in the game-menu overlays.</summary>
+    public bool PortraitsEnabled { get; init; } = true;
 
     /// <summary>
     /// Extra modifier for the map menu. Off by default: a quick right-click tap opens the menu, while holding the
@@ -156,13 +171,16 @@ internal static class ContextMenuConfigLoader
             warnings.Add("the top level is not a JSON object; using defaults.");
             return d;
         }
-        WarnUnknown(o, "", warnings, "mapEnabled", "textBoxEnabled", "mapRequiresCtrl",
-            "mapTapMaxMilliseconds", "mapTapMaxMovementPixels", "colors");
+        WarnUnknown(o, "", warnings, "mapEnabled", "textBoxEnabled", "inventoryEnabled", "saveLoadEnabled",
+            "portraitsEnabled", "mapRequiresCtrl", "mapTapMaxMilliseconds", "mapTapMaxMovementPixels", "colors");
 
         return new ContextMenuConfig
         {
             MapEnabled = ReadBool(o, "mapEnabled", d.MapEnabled, warnings),
             TextBoxEnabled = ReadBool(o, "textBoxEnabled", d.TextBoxEnabled, warnings),
+            InventoryEnabled = ReadBool(o, "inventoryEnabled", d.InventoryEnabled, warnings),
+            SaveLoadEnabled = ReadBool(o, "saveLoadEnabled", d.SaveLoadEnabled, warnings),
+            PortraitsEnabled = ReadBool(o, "portraitsEnabled", d.PortraitsEnabled, warnings),
             MapRequiresCtrl = ReadBool(o, "mapRequiresCtrl", d.MapRequiresCtrl, warnings),
             MapTapMaxMilliseconds = ReadInt(o, "mapTapMaxMilliseconds", d.MapTapMaxMilliseconds, 50, 2000, warnings),
             MapTapMaxMovementPixels = ReadInt(o, "mapTapMaxMovementPixels", d.MapTapMaxMovementPixels, 0, 200, warnings),

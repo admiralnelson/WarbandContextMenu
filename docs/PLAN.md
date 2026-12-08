@@ -133,6 +133,9 @@ flowchart TD
 |---|---|---|
 | `mapEnabled` | true | Map menu on/off |
 | `textBoxEnabled` | true | Text-box menu on/off |
+| `inventoryEnabled` | true | Inventory / trade item menu |
+| `saveLoadEnabled` | true | Save / load row menu |
+| `portraitsEnabled` | true | Game-menu overlay portrait menu |
 | `mapRequiresCtrl` | false | Also require Ctrl with the tap (extra modifier) |
 | `mapTapMaxMilliseconds` | 250 | Longest press that still counts as a tap (50..2000) |
 | `mapTapMaxMovementPixels` | 6 | Largest cursor movement that still counts as a tap (0..200) |

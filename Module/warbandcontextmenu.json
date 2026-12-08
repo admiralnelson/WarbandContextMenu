@@ -7,6 +7,15 @@
   "_textBoxEnabled": "Right-click context menu inside editable text boxes (PLAN §3.2).",
   "textBoxEnabled": true,
 
+  "_inventoryEnabled": "Right-click menu on inventory and trade items: Preview, Buy/Sell (1, x10, all).",
+  "inventoryEnabled": true,
+
+  "_saveLoadEnabled": "Right-click menu on saves in the save/load screen: Load or Overwrite, Delete, Open save folder.",
+  "saveLoadEnabled": true,
+
+  "_portraitsEnabled": "Right-click menu on character portraits in settlement/army/encounter menus: Talk, Visit, Encyclopedia, related quests.",
+  "portraitsEnabled": true,
+
   "_mapRequiresCtrl": "Off by default: a quick right-click tap opens the map menu, while holding the right button keeps the vanilla camera rotate. Set true to also require Ctrl+right-click.",
   "mapRequiresCtrl": false,
 

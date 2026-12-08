@@ -24,6 +24,16 @@ public sealed class WarbandContextMenuTestsSubModule : MBSubModuleBase
     {
         // Main menu, before any game.
         new HarnessLoadedTest(),
+        // New campaign, driven with real mouse input (docs/TESTING.md §4).
+        new InputCalibrationTest(),
+        new MapTerrainTest(),
+        new MapHoldTest(),
+        new MapClickOutsideTest(),
+        new MapPartyFollowTest(),
+        new MapSettlementTest(),
+        new TownPortraitTest(),
+        new InventoryTradeTest(),
+        new SaveLoadTest(),
     };
 
     protected override void OnSubModuleLoad()

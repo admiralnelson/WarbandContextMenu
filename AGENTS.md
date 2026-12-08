@@ -26,8 +26,9 @@ build before relying on them.
 
 - `src/WarbandContextMenu`: the mod DLL (net472). The build writes into `Module/bin/Win64_Shipping_Client`.
   - `ContextMenuConfig.cs` / `ContextMenuRules.cs`: config and game-free rules (offline-tested).
-  - `WarbandContextMenuSubModule.cs`: entry point; loads the config.
-  - Map/ and Text/ hosts are planned in `docs/WORKITEMS.md`.
+  - `WarbandContextMenuSubModule.cs`: entry point; loads the config and registers the host.
+  - `ContextMenuHost.cs`: the single global menu layer; asks the providers in `Text/`, `Screens/` and `Map/`
+    (`docs/WORKITEMS.md` WCM-015..019). `Gauntlet/BoundViewModel.cs` maps a vanilla widget to its view model.
 - `Module/`: the module folder as deployed (`SubModule.xml`, `warbandcontextmenu.json`, and planned
   `GUI/Prefabs`, `GUI/Brushes`).
 - `tests/WarbandContextMenu.Tests`: offline xUnit tests (`dotnet test tests/WarbandContextMenu.Tests`).

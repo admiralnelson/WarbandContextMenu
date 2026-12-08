@@ -20,7 +20,8 @@ internal sealed class HarnessLoadedTest : SingleStepTest
             ("submodules", subModules.Select(s => s.GetType().FullName).ToArray()));
 
         var submodule = subModules.OfType<WarbandContextMenuSubModule>().FirstOrDefault();
-        ctx.True("textbox_controller", submodule?.TextBoxMenu != null,
+        ctx.True("host_registered", submodule?.Host != null);
+        ctx.True("textbox_provider", submodule?.TextBoxMenu != null,
             ("text_box_enabled", ContextMenuConfigLoader.Current.TextBoxEnabled));
 
         // Exactly one WarbandContextMenu.dll, loaded from Modules\WarbandContextMenu (the test module must not ship a copy).

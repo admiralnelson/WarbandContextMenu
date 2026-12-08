@@ -9,11 +9,10 @@ Two layers, like the sibling repos (`WarbandKillFeed`, `Ironflesh`).
 | 1. Offline | `ContextMenuConfig` parsing, defaults, colour normalisation, surface gating, and the shipped JSON in sync with `ContextMenuConfig` | `dotnet test tests/WarbandContextMenu.Tests` |
 | 2. In game | the real mod loaded from its module folder, then (planned) the map menu and text-box menu driven in a campaign | `tools\Invoke-ContextMenuTest.cmd` |
 
-Current state (2026-11-30): layer 1 passes 12/12; layer 2 has one test, `harness_loaded`, that proves the mod loaded,
-only one DLL is loaded, it came from `Modules\WarbandContextMenu`, and the config was read with 0 warnings. The
-text-box menu is implemented and passed a manual smoke test (it rendered on the encyclopedia search bar); an early
-build's clicks passed through because the layer had no `InputUsageMask`, which is fixed and awaiting retest. There is
-**no automated in-game test yet** (WCM-041).
+Current state (2026-12-03): layer 1 passes 19/19. Layer 2 has `harness_loaded` at the main menu plus nine
+end-to-end campaign tests (§4) that drive the game with **real OS mouse and keyboard input** (`SendInput`), because
+the main risk, the menu taking the right-button release away from vanilla widgets, cannot be shown by calling
+methods directly.
 
 ## 2. Running layer 2
 
@@ -32,10 +31,14 @@ Other parameters: `-TimeoutMinutes` (default 30), `-GameDir`, `-Configuration De
 `-SkipUnitTests`, `-KeepTestModule`.
 
 **Before a run:** close Bannerlord, start Steam, and close memory-hungry programs. The run takes the screen
-(1280x720 window) for a couple of minutes.
+(1280x720 window) for several minutes and **moves the real mouse and presses keys** in the game window: do not touch
+the mouse or switch windows until it finishes.
 
 **What the script touches:**
 - `Modules\WarbandContextMenu` (redeployed) and `Modules\WarbandContextMenuTests` (created, removed afterwards).
+- `Documents\Mount and Blade II Bannerlord\Game Saves\wcm_test_<run id>.sav`: written and deleted by
+  `saveload_textbox_delete`; the script removes it in `finally` if it is still there. No other save is touched.
+- The Windows clipboard: set to `wcmpaste` for the paste check and restored afterwards.
 - `Documents\Mount and Blade II Bannerlord\Configs\BannerlordConfig.txt` (`AutoSaveInterval=-1`) and
   `engine_config.txt` (`display_mode = 1`). Both are backed up into the run folder and always restored in `finally`;
   `out/test-runs/pending-restore.txt` marks an unfinished restore.
@@ -59,24 +62,34 @@ nothing.
   cleanup, summary and done marker). Ported from Ironflesh/WarbandKillFeed.
 - `src/Driver/MenuDriver.cs`, `CreationDriver.cs`: ported campaign navigation (main menu → new campaign → scripted
   character creation). Used to reach the map for the planned map tests.
-- `src/Tests/`: `HarnessLoadedTest` (done); `map_menu_*`, `textbox_menu`, `gating` are planned (WORKITEMS WCM-041).
+- `src/Driver/InputDriver.cs`: real input. `SetCursorPos` + `SendInput` for buttons and keys. `Calibrate` moves the
+  cursor to two screen points and fits screen = scale x game + offset for both the Gauntlet space
+  (`EventManager.MousePosition`) and the pixel space (`Input.MousePositionPixel`, used for `MBWindowManager.WorldToScreen`
+  projections of map entities), so window position, borders and DPI do not matter.
+- `src/Tests/`: `HarnessLoadedTest`, `MapMenuTests.cs`, `ScreenMenuTests.cs`, helpers in `MenuKit.cs`.
 
-**Test seams** (internal, `InternalsVisibleTo WarbandContextMenuTests`): the plan is for the map view and the
-text-box operations to expose read-only state (`LastOpened`, `LastApplied`, `Executed`) and a test-only
-`OpenForTest(...)`, so the harness can assert behaviour on the main thread without synthesising mouse input
-(`PLAN §7`). None of these exist yet.
+**Test seams** (internal, `InternalsVisibleTo WarbandContextMenuTests`): `ContextMenuHost.Instance`, `IsOpen`,
+`LastRequest` (surface, rows, target), `OpenCount`, `RowButtons()` (the row widgets, to click them) and `Close()`.
+Tests find vanilla widgets by walking the layers and resolving them with `BoundViewModel`.
 
 **Options changed in memory only, never saved:** `BannerlordConfig.StopGameOnFocusLost = false`.
 
-## 4. Planned tests (WORKITEMS WCM-041)
+## 4. Tests (WORKITEMS WCM-041)
 
 | Test | Setup | Checks |
 |---|---|---|
-| `harness_loaded` | menu | submodule loaded; one `WarbandContextMenu.dll` from `Modules\WarbandContextMenu`; config read with 0 warnings |
-| `map_menu_opens` | campaign | a right-click tap on a known party opens the menu with the expected items; a hold rotates the camera and does not |
-| `map_menu_executes` | campaign | choosing an item performs the world change |
-| `textbox_menu` | campaign | focus the chat input, open the menu, Paste / Select all changes `RealText` |
-| `gating` | campaign | `mapEnabled`/`textBoxEnabled` off hides the menu; a vanilla overlay blocks it |
+| `harness_loaded` | menu | submodule loaded; host registered; one `WarbandContextMenu.dll` from `Modules\WarbandContextMenu`; config read with 0 warnings |
+| `input_calibration` | campaign | the game follows the OS cursor; host layer is in `ScreenManager.SortedLayers` |
+| `map_terrain_go` | campaign | right tap on empty terrain opens "Go to here"; clicking it gives a `GoToPoint` order |
+| `map_hold_no_menu` | campaign | holding the right button 0.7 s (camera rotate) opens nothing |
+| `map_click_outside` | campaign | a left click outside an open map menu closes it and issues no move order |
+| `map_party_follow` | campaign | right tap on a party: Follow gives `EscortParty` on it; the next menu shows Stop following, which ends it |
+| `map_settlement` | campaign | right-click on the town nameplate opens our menu and **not** the vanilla encyclopedia; Mark/Unmark toggles the tracker; Open in encyclopedia opens it; right tap on the 3D town + Go to here gives `GoToSettlement` |
+| `town_portraits` | campaign (in the nearest town) | right-click a hero portrait opens Talk/Visit/Open in encyclopedia and **not** the vanilla encyclopedia or popup; Escape closes only the menu; Open in encyclopedia works; Talk starts a conversation |
+| `inventory_trade` | campaign (town trade screen) | right-click a merchant row (8 rows, no concept page); Buy +1, Buy x10 +10, Sell -1, Sell all to 0 with the merchant getting it all; Escape closes only the menu; an equipped item has 3 rows; all trades reset at the end |
+| `saveload_textbox_delete` | campaign | search box: Paste inserts the clipboard, Clear empties it; our test save: Load/Delete/Open save folder, Delete + vanilla confirmation removes the file |
+
+Not automated: the loading-freeze crash (WCM-023), Visit (opens a scene), Open save folder (opens Explorer).
 
 ## 5. Not covered
 

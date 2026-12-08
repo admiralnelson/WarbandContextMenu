@@ -10,6 +10,8 @@
     - <game>\Modules\WarbandContextMenuTests            (created, removed afterwards unless -KeepTestModule)
     - Documents\Mount and Blade II Bannerlord\Configs\BannerlordConfig.txt   AutoSaveInterval=-1
     - Documents\Mount and Blade II Bannerlord\Configs\engine_config.txt      display_mode = 1
+    - Documents\Mount and Blade II Bannerlord\Game Saves\wcm_test_<run id>.sav (written and deleted by the saveload test)
+  The campaign tests move the real mouse and press keys in the game window: do not touch the mouse during a run.
       (both backed up into the run folder first and ALWAYS restored in a finally block, also after a
       timeout kill, an error or Ctrl+C; the same two edits as Ironflesh's Invoke-IronTest.ps1)
     - out\test-runs\<yyyyMMdd-HHmmss>\         (job.txt, results.jsonl, done.txt, logs, harness.log)
@@ -620,6 +622,16 @@ finally {
             $exitCode = 2
             Write-Host "ERROR: config restore failed: $($_.Exception.Message). Backups: $bannerlordBackup, $engineBackup; marker $pendingMarker kept." -ForegroundColor Red
         }
+        try {
+            # The saveload test saves as wcm_test_<run id> and deletes it itself; this is the backstop. Only this run's
+            # exact file name is ever touched.
+            $testSave = Join-Path ([Environment]::GetFolderPath('MyDocuments')) "Mount and Blade II Bannerlord\Game Saves\wcm_test_$runId.sav"
+            if ($gameGone -and (Test-Path -LiteralPath $testSave)) {
+                Remove-Item -LiteralPath $testSave -Force
+                Write-Step "removed leftover test save $testSave"
+            }
+        }
+        catch { Write-Host "WARNING: test save cleanup failed: $($_.Exception.Message)" -ForegroundColor Yellow }
         try {
             if ($testModDeployed) {
                 if ($KeepTestModule) { Write-Step "kept $testModTarget (-KeepTestModule)" }

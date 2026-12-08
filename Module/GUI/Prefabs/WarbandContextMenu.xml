@@ -4,14 +4,20 @@
          layer never blocks the map camera or the text box when closed (docs/RESEARCH.md §4). -->
     <Widget Id="WarbandContextMenuRoot" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
       <Children>
-        <ContextMenuBrushWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren"
+        <!-- Full-screen click catcher, visible only while the menu is open. It makes our layer the hit layer, so the
+             right-button release that opened the menu, and a later click outside the menu, go to us instead of the
+             screen below (no vanilla AlternateClick action, no map move order). A click on it is a click on "another
+             widget", which makes ContextMenuBrushWidget close itself. It is the first child, so the menu draws and
+             hit-tests above it. -->
+        <Widget Id="ClickCatcher" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" IsVisible="@IsActivated" />
+        <ContextMenuBrushWidget Id="ContextMenu" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren"
             IsActivated="@IsActivated" IsVisible="false" ActionListPanel="ActionListPanel"
             Brush="WarbandContextMenu.Background">
           <Children>
             <ListPanel Id="ActionListPanel" DataSource="{Items}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren"
                 StackLayout.LayoutMethod="VerticalTopToBottom" MarginLeft="4" MarginRight="4" MarginTop="4" MarginBottom="4">
               <ItemTemplate>
-                <ContextMenuItemWidget WidthSizePolicy="Fixed" SuggestedWidth="180" HeightSizePolicy="Fixed" SuggestedHeight="32"
+                <ContextMenuItemWidget WidthSizePolicy="Fixed" SuggestedWidth="240" HeightSizePolicy="Fixed" SuggestedHeight="32"
                     ActionButtonWidget="ActionButton" CanBeUsed="@IsEnabled">
                   <Children>
                     <!-- The button is the row parent so UpdateChildrenStates pushes Hovered/Pressed to the text

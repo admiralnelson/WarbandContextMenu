@@ -43,9 +43,18 @@
     <Reference Include="TaleWorlds.MountAndBlade" HintPath="$(BannerlordBin)\TaleWorlds.MountAndBlade.dll" Private="false" />
     <Reference Include="TaleWorlds.MountAndBlade.ViewModelCollection" HintPath="$(BannerlordBin)\TaleWorlds.MountAndBlade.ViewModelCollection.dll" Private="false" />
     <Reference Include="TaleWorlds.CampaignSystem" HintPath="$(BannerlordBin)\TaleWorlds.CampaignSystem.dll" Private="false" />
+    <Reference Include="System.Numerics.Vectors" HintPath="$(BannerlordBin)\System.Numerics.Vectors.dll" Private="false" />
     <Reference Include="Newtonsoft.Json" HintPath="$(BannerlordBin)\Newtonsoft.Json.dll" Private="false" />
     <!-- The campaign map lives in SandBox: MapScreen, MapView, MapViewsContainer and SandBoxViewCreator (PLAN §3.1). -->
     <Reference Include="SandBox" HintPath="$(GameDir)\Modules\SandBox\bin\Win64_Shipping_Client\SandBox.dll" Private="false" />
+    <Reference Include="SandBox.View" HintPath="$(GameDir)\Modules\SandBox\bin\Win64_Shipping_Client\SandBox.View.dll" Private="false" />
+    <Reference Include="SandBox.ViewModelCollection" HintPath="$(GameDir)\Modules\SandBox\bin\Win64_Shipping_Client\SandBox.ViewModelCollection.dll" Private="false" />
+    <!-- Campaign view models for the screen menus (inventory, settlement overlay portraits, quests). These types are
+         only touched from the per-surface providers, each guarded so a missing assembly disables just that surface. -->
+    <Reference Include="TaleWorlds.CampaignSystem.ViewModelCollection" HintPath="$(BannerlordBin)\TaleWorlds.CampaignSystem.ViewModelCollection.dll" Private="false" />
+    <Reference Include="TaleWorlds.ObjectSystem" HintPath="$(BannerlordBin)\TaleWorlds.ObjectSystem.dll" Private="false" />
+    <Reference Include="TaleWorlds.SaveSystem" HintPath="$(BannerlordBin)\TaleWorlds.SaveSystem.dll" Private="false" />
+    <Reference Include="TaleWorlds.Core.ViewModelCollection" HintPath="$(BannerlordBin)\TaleWorlds.Core.ViewModelCollection.dll" Private="false" />
     <!-- The menu chrome is a Gauntlet prefab; ContextMenuBrushWidget lives in the game's own Native DLLs. -->
     <Reference Include="TaleWorlds.MountAndBlade.View" HintPath="$(NativeBin)\TaleWorlds.MountAndBlade.View.dll" Private="false" />
     <Reference Include="TaleWorlds.MountAndBlade.GauntletUI" HintPath="$(NativeBin)\TaleWorlds.MountAndBlade.GauntletUI.dll" Private="false" />

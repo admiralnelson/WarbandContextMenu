@@ -16,6 +16,9 @@ public class ContextMenuConfigTests
         ContextMenuConfig d = ContextMenuConfig.Default;
         Assert.Equal(d.MapEnabled, c.MapEnabled);
         Assert.Equal(d.TextBoxEnabled, c.TextBoxEnabled);
+        Assert.Equal(d.InventoryEnabled, c.InventoryEnabled);
+        Assert.Equal(d.SaveLoadEnabled, c.SaveLoadEnabled);
+        Assert.Equal(d.PortraitsEnabled, c.PortraitsEnabled);
         Assert.Equal(d.MapRequiresCtrl, c.MapRequiresCtrl);
         Assert.Equal(d.MapTapMaxMilliseconds, c.MapTapMaxMilliseconds);
         Assert.Equal(d.MapTapMaxMovementPixels, c.MapTapMaxMovementPixels);

@@ -134,12 +134,68 @@ Prove the risky parts before building actions.
   - replace `ClipboardHasText()` with Win32 `IsClipboardFormatAvailable(CF_UNICODETEXT)` (no data copy); for Paste,
     read the clipboard through Win32 on the managed side, cap the length, then insert it with the same sanitising as
     vanilla (`[<>]` → space, control characters removed).
+- Progress (2026-12-03): both halves implemented, **unverified in game**.
+  - `StallGuard` (`ContextMenuRules.cs`, offline-tested): a frame longer than 1/3 s (below 3 FPS, wall clock) or a
+    change of top screen / layer count blocks opening for the next 5 ticks.
+  - `ClipboardHasText()` now uses Win32 `IsClipboardFormatAvailable`; Paste itself still uses the vanilla path.
+  - The menu layer is now one global layer created once (WCM-015), so no native view is created or destroyed during
+    screen transitions.
 - To pin down the exact cause: enable Windows Error Reporting `LocalDumps` for
   `TaleWorlds.MountAndBlade.Launcher.exe` (machine-wide, admin) and inspect the stack in the next dump.
 - Acceptance: right-clicking repeatedly during the character-creation banner-editor load no longer crashes; the
   menu still opens normally once the game is responsive.
 - Files: `Text/TextBoxContextMenuController.cs`, `Text/EditableTextOperations.cs`.
 - Depends on: WCM-021.
+
+## Epic G — Screen menus and the shared host (2026-12-03, all unverified in game)
+
+### WCM-015 Global host — done
+
+- `ContextMenuHost : GlobalLayer` (registered once in `OnBeforeInitialModuleScreenSetAsRoot`) replaces the per-screen
+  text-box controller. It polls in `OnEarlyTick`, which runs before widgets process the frame's clicks
+  (`ScreenManager.cs:273-281`), opens on the right-button press, and makes its layer hit-testable through a full-screen
+  `ClickCatcher` so the release and outside clicks go to the menu, not the screen below (`ScreenManager.cs:564-611`).
+  That suppresses vanilla `Command.AlternateClick` actions on the same click.
+- `AlternateClickGuard` resets a vanilla `ButtonWidget` left in "handling alternate click" once the menu closes.
+- `BoundViewModel.Find<T>` resolves a widget to its view model on both Gauntlet back ends (`GeneratedWidgetData`,
+  `GauntletView._viewModel`, generated `_datasource_Root*` fields; ambiguous matches return null).
+- Providers: `TextBoxMenuProvider`, `InventoryMenuProvider`, `SaveLoadMenuProvider`, `PortraitMenuProvider`,
+  `SettlementNameplateMenuProvider`; the 3D map is `MapMenuSource` (tap on release). A provider that throws a
+  type-load error is disabled for the session.
+- Research and verification notes behind this design: `docs/RESEARCH.md` §1-4 plus the 2026-12-03 workflow run
+  (not committed).
+
+### WCM-016 Campaign map menu — done (supersedes the WCM-010/012/013 plan)
+
+- Party: Follow / Stop following (`SetMoveEscortParty`), Go to here (`SetMoveEngageParty`, the vanilla click), Open in
+  encyclopedia when the leader hero has a page. Settlement: Go to here (`SetMoveGoToSettlement`), Mark / Unmark
+  location (`VisualTrackerManager`, saved), Open in encyclopedia (towns, castles, villages). Terrain: Go to here
+  (`MapState.ProcessTravel`).
+- Gates mirror `MapScreen.HandleLeftMouseButtonClick` and `CampaignUIHelper.GetMapScreenActionIsEnabledWithReason`;
+  rows are re-checked at click time. Time control follows `BannerlordConfig.MapDoubleClickBehavior`.
+- Settlement and party nameplates get the same menus through the widget path.
+- Acceptance: a quick right tap opens the menu, a hold/drag still rotates the camera, a click outside does not issue a
+  move order. **Unverified in game.**
+
+### WCM-017 Inventory menu — done
+
+- List rows: Preview / Buy / Buy x10 / Buy all / Sell / Sell x10 / Sell all / Encyclopedia (the vanilla right-click).
+  Equipped items: Preview / Buy / Sell. Words follow the mode (Trade, Loot/Stash, Default) using vanilla strings.
+- Transfers go through `SPItemVM.ExecuteBuy/ExecuteSell(n)` with the stack modifiers cleared; amounts are re-read at
+  click time and never 0. The concept fields are cleared while the menu is open as a second guard against the
+  vanilla concept page. **Unverified in game.**
+
+### WCM-018 Save / load menu — done
+
+- Load (or Overwrite when saving) / Delete / Open save folder; the row is selected on right-click. Vanilla
+  confirmation popups are kept. **Unverified in game.**
+
+### WCM-019 Overlay portrait menu — done
+
+- Hero: Talk (vanilla Quick conversation, with the talk-permission event), Visit (opens the hero's location; disabled
+  when the access model would ask for a bribe or the arena is closed), Open in encyclopedia, one row per related quest
+  (`CampaignUIHelper.GetQuestsRelatedToHero`, opens the quest log on it). Party / settlement portraits: Open in
+  encyclopedia. Works for the settlement, army and encounter overlays. **Unverified in game.**
 
 ## Epic E — Config and UX
 
@@ -169,7 +225,18 @@ Prove the risky parts before building actions.
 - Acceptance: `dotnet test` green; the shipped JSON test still enforces defaults.
 - Files: `tests/WarbandContextMenu.Tests/ContextMenuConfigTests.cs`.
 
-### WCM-041 In-game tests — next
+### WCM-041 In-game tests — done (2026-12-04)
+
+- Ten unattended tests drive the game with real OS input (`docs/TESTING.md` §4). Full run `20261204-000303`:
+  10/10 pass, no crash, clean `rgl_log`.
+- The runs found two mod bugs, both fixed:
+  - After a menu on a Gauntlet widget the source layer kept `EventManager._mouseAlternateIsDown`, which freezes its
+    hover (the next right-click on that layer used a stale widget). `AlternateClickGuard` now sends the missing
+    release with `isFromInput: false`.
+  - The inventory item tooltip can open under the cursor (equipped items); the provider now finds the item widget
+    under the cursor geometrically when the hovered widget is the tooltip.
+
+The original plan for this item follows.
 
 - Add `map_menu_opens`, `map_menu_executes`, `textbox_menu`, `gating` to the harness; add a `MapWait` step helper and
   use `CreationDriver` to reach the map.
