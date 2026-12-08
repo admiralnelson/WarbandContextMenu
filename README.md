@@ -53,3 +53,8 @@ Edit `Modules\WarbandContextMenu\warbandcontextmenu.json`, then restart the game
 - `docs/PLAN.md` — architecture, decisions, config, gating, testing, phases.
 - `docs/WORKITEMS.md` — the backlog with acceptance criteria.
 - `docs/TESTING.md` — the two test layers and how to run them.
+
+## License
+
+[WTFPL](LICENSE). Mount & Blade II: Bannerlord and its assets belong to TaleWorlds; this repository contains
+none of them.
